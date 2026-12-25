@@ -44,13 +44,13 @@
 ### Cтабильная/Latest версия
 
 ```SH
-curl https://raw.githubusercontent.com/zxc-rv/XKeen-UI/main/setup.sh | sh
+curl https://raw.githubusercontent.com/RealPickachy/XKeen-UI/main/setup.sh | sh
 ```
 
 ### Бета/Pre-release версия
 
 ```SH
-curl https://raw.githubusercontent.com/zxc-rv/XKeen-UI/main/setup.sh | sh -s -- --force-prerelease
+curl https://raw.githubusercontent.com/RealPickachy/XKeen-UI/main/setup.sh | sh -s -- --force-prerelease
 ```
 
 <br>
@@ -66,15 +66,14 @@ curl https://raw.githubusercontent.com/zxc-rv/XKeen-UI/main/setup.sh | sh -s -- 
   
 ## 🪙 Понравился проект? Поддержи разработку
 
-- [**Cloudtips**](https://pay.cloudtips.ru/p/24b4c4b6)
-
-- Банковская карта: `2204 3203 4161 6409`
+- Банковская карта: `2200 7008 0145 6285`
   
 &nbsp;
 
 ## 🙏 Благодарности
 
 - [**Skrill0/XKeen**](https://github.com/Skrill0/XKeen)  
-- [**jameszeroX/XKeen**](https://github.com/jameszeroX/XKeen)  
+- [**jameszeroX/XKeen**](https://github.com/jameszeroX/XKeen)
+- [**zxc-rv/XKeen-UI**](https://github.com/zxc-rv/XKeen-UI)  
 - [**Anonym-tsk/nfqws-keenetic**](https://github.com/Anonym-tsk/nfqws-keenetic)
 - [**Zephyruso/zashboard**](https://github.com/Zephyruso/zashboard)
