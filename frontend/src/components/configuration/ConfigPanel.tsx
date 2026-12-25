@@ -635,6 +635,7 @@ export function ConfigPanel({
     clashApiSecret,
     clashApiUnix,
   } = state
+  const bottomNav = useMobileNavStyle((s) => s.bottomNav)
   const liquidGlass = useMobileNavStyle((s) => s.liquidGlass)
   const collapseMobileNav = useMobileNavStyle((s) => s.collapseMobileNav)
   const selectorsStatusBar = useMobileNavStyle((s) => s.selectorsStatusBar)
@@ -776,7 +777,9 @@ export function ConfigPanel({
   const [validationPopoverOpen, setValidationPopoverOpen] = useState(false)
   const mountXkeenCommandsModal = useLazyMount(xkeenCommandsOpen)
   const mountProvidersModal = useLazyMount(isProvidersModalOpen)
-  const currentPanel = activePanel === 'log' ? (isMobile ? 'log' : 'config') : isMihomo ? activePanel : 'config'
+  const showBottomNav = isMobile && bottomNav
+  const classicMobile = isMobile && !bottomNav
+  const currentPanel = activePanel === 'log' ? (showBottomNav ? 'log' : 'config') : isMihomo ? activePanel : 'config'
   const pressNavTab = useCallback(
     (panel: PanelTab) => {
       if (panel === currentPanel) scrollPanelToTop(panel)
@@ -788,8 +791,8 @@ export function ConfigPanel({
   const showConfig = currentPanel === 'config'
   const mountConfig = showConfig || mountedPanels.has('config') || isEditorMounted
   useEffect(() => {
-    if (!isMobile && activePanel === 'log') changePanel('config')
-  }, [isMobile, activePanel, changePanel])
+    if (!showBottomNav && activePanel === 'log') changePanel('config')
+  }, [showBottomNav, activePanel, changePanel])
   const wasStoppedRef = useRef(false)
   useEffect(() => {
     if (serviceStatus === 'stopped') {
@@ -798,14 +801,14 @@ export function ConfigPanel({
     }
     if (serviceStatus === 'running' && wasStoppedRef.current) {
       wasStoppedRef.current = false
-      if (selectorsStatusBar && isCoreMihomo) {
+      if ((selectorsStatusBar || classicMobile) && isCoreMihomo) {
         changePanel('selectors')
-      } else if (isMobile) {
+      } else if (showBottomNav) {
         changePanel('log')
       }
     }
-  }, [serviceStatus, selectorsStatusBar, isCoreMihomo, isMobile, changePanel])
-  const isNavCollapsible = isMobile && collapseMobileNav && COLLAPSIBLE_NAV_PANELS.includes(currentPanel)
+  }, [serviceStatus, selectorsStatusBar, isCoreMihomo, classicMobile, showBottomNav, changePanel])
+  const isNavCollapsible = showBottomNav && collapseMobileNav && COLLAPSIBLE_NAV_PANELS.includes(currentPanel)
   const isNavCollapsed = navCollapsed && isNavCollapsible
   useEffect(() => {
     if (!isNavCollapsible) {
@@ -850,7 +853,7 @@ export function ConfigPanel({
   useEffect(() => {
     if (isConfigsLoading || serviceStatus === 'loading' || serviceStatus === 'pending' || (isMihomo && proxiesLoading)) return
     const queue: PanelTab[] = isMihomo ? ['config', 'connections', 'dns'] : []
-    if (isMobile) queue.push('log')
+    if (showBottomNav) queue.push('log')
     const next = queue.find((panel) => !mountedPanels.has(panel))
     if (!next || (next !== 'config' && !isEditorMounted)) return
 
@@ -881,7 +884,7 @@ export function ConfigPanel({
       cancelAnimationFrame(frame)
       cancelIdle?.()
     }
-  }, [isConfigsLoading, serviceStatus, isMihomo, proxiesLoading, isMobile, mountedPanels, isEditorMounted, mountPanel])
+  }, [isConfigsLoading, serviceStatus, isMihomo, proxiesLoading, showBottomNav, mountedPanels, isEditorMounted, mountPanel])
   useLayoutEffect(() => {
     onPanelChange?.(currentPanel)
   }, [currentPanel, onPanelChange, selectorsStatusBar, isRunning])
@@ -1669,7 +1672,14 @@ export function ConfigPanel({
   return (
     <TooltipProvider delayDuration={700} timeout={0}>
       <>
-        <div className="border-border bg-card relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border-0 max-md:overflow-visible max-md:rounded-b-none md:border">
+        <div
+          className={cn(
+            'border-border bg-card relative flex flex-col overflow-hidden rounded-xl',
+            classicMobile
+              ? 'shrink-0 border [--mobile-panel-content-clearance:0.75rem]'
+              : 'min-h-0 flex-1 border-0 max-md:overflow-visible max-md:rounded-b-none md:border'
+          )}
+        >
           {configHistoryFile && (
             <div className="absolute inset-0 z-30 flex min-h-0 flex-col">
               <ConfigHistoryView
@@ -1682,19 +1692,23 @@ export function ConfigPanel({
             </div>
           )}
           <div
-            className={cn(
-              'flex shrink-0 flex-col gap-2 px-2.5 pt-1.5 md:flex-row md:items-start md:px-4 md:pt-4',
-              ((isMihomo && selectorsStatusBar && currentPanel === 'selectors') ||
-                (serviceStatus === 'stopped' && currentPanel === 'config')) &&
-                'max-md:pt-0',
-              (isLogPanel || currentPanel === 'dns' || currentPanel === 'connections') && 'max-md:hidden'
-            )}
+            className={
+              classicMobile
+                ? 'flex shrink-0 flex-col gap-2 px-3 pt-3 sm:px-4 sm:pt-4 md:flex-row md:items-start'
+                : cn(
+                    'flex shrink-0 flex-col gap-2 px-2.5 pt-1.5 md:flex-row md:items-start md:px-4 md:pt-4',
+                    ((isMihomo && selectorsStatusBar && currentPanel === 'selectors') ||
+                      (serviceStatus === 'stopped' && currentPanel === 'config')) &&
+                      'max-md:pt-0',
+                    (isLogPanel || currentPanel === 'dns' || currentPanel === 'connections') && 'max-md:hidden'
+                  )
+            }
           >
-            <div className="hidden min-w-0 shrink-0 items-center gap-2 md:flex">
+            <div className={cn('flex min-w-0 shrink-0 items-center gap-2', bottomNav && 'max-md:hidden')}>
               {isMihomo ? (
-                <div className="min-w-0">
+                <div className="min-w-0 scrollbar-none overflow-x-auto md:overflow-x-visible [&::-webkit-scrollbar]:hidden">
                   <Tabs value={currentPanel} onValueChange={(value) => changePanel(value as PanelTab)} className="w-max flex-row!">
-                    <TabsList variant="line" className="w-max shrink-0 gap-3 p-0 whitespace-nowrap">
+                    <TabsList variant="line" className="mb-2 w-max shrink-0 gap-3 p-0 whitespace-nowrap md:mb-0">
                       <TabsTrigger value="selectors" className="p-0 text-sm font-semibold md:text-lg" disabled={!isRunning}>
                         Селекторы
                       </TabsTrigger>
@@ -1859,7 +1873,9 @@ export function ConfigPanel({
           </div>
 
           {/* Keep panels mounted while the log tab is open so switching back doesn't remount them */}
-          <div className={cn('relative min-h-0 flex-1 overflow-hidden md:min-h-175!', isLogPanel && 'hidden')}>
+          <div
+            className={cn('relative min-h-0 flex-1 overflow-hidden md:min-h-175!', classicMobile && 'min-h-175!', isLogPanel && 'hidden')}
+          >
             {isEditorMounted && activeConfig && isRoutingGui && (
               <GuiRouting editorRef={editorRef} configs={configs} activeConfigIndex={activeConfigIndex} />
             )}
@@ -2196,9 +2212,9 @@ export function ConfigPanel({
               </div>
             </div>
           )}
-          {mobilePanelNav}
+          {showBottomNav && mobilePanelNav}
         </div>
-        {!isMobile && <LogPanel />}
+        {!showBottomNav && <LogPanel />}
         {providersModalKind && mountProvidersModal && (
           <ProvidersModal
             open={isProvidersModalOpen}

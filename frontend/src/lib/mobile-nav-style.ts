@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 export const useMobileNavStyle = create<{
+  bottomNav: boolean
+  setBottomNav: (enabled: boolean) => void
   liquidGlass: boolean
   setLiquidGlass: (enabled: boolean) => void
   collapseMobileNav: boolean
@@ -11,6 +13,8 @@ export const useMobileNavStyle = create<{
 }>()(
   persist(
     (set) => ({
+      bottomNav: true,
+      setBottomNav: (bottomNav) => set({ bottomNav }),
       liquidGlass: true,
       setLiquidGlass: (liquidGlass) => set({ liquidGlass }),
       collapseMobileNav: true,

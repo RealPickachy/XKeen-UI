@@ -850,6 +850,8 @@ function AuthSettingsField({
 }
 
 export function SettingsModal() {
+  const bottomNav = useMobileNavStyle((s) => s.bottomNav)
+  const setBottomNav = useMobileNavStyle((s) => s.setBottomNav)
   const liquidGlass = useMobileNavStyle((s) => s.liquidGlass)
   const setLiquidGlass = useMobileNavStyle((s) => s.setLiquidGlass)
   const collapseMobileNav = useMobileNavStyle((s) => s.collapseMobileNav)
@@ -1158,11 +1160,27 @@ export function SettingsModal() {
                   <Separator className="my-0" />
                   <Field orientation="horizontal" className="px-0 py-3">
                     <FieldContent>
-                      <FieldLabel htmlFor="mobile-liquid-glass">Эффекты стекла</FieldLabel>
-                      <FieldDescription className="text-[13px]">Использовать эффекты стекла на мобильной панели вкладок</FieldDescription>
+                      <FieldLabel htmlFor="mobile-bottom-nav">Нижняя панель вкладок</FieldLabel>
+                      <FieldDescription className="text-[13px]">
+                        Перенести вкладки вниз и добавить вкладку журнала или статуса
+                      </FieldDescription>
                     </FieldContent>
-                    <Switch id="mobile-liquid-glass" checked={liquidGlass} onCheckedChange={setLiquidGlass} />
+                    <Switch id="mobile-bottom-nav" checked={bottomNav} onCheckedChange={setBottomNav} />
                   </Field>
+                  {bottomNav && (
+                    <>
+                      <Separator className="my-0" />
+                      <Field orientation="horizontal" className="px-0 py-3">
+                        <FieldContent>
+                          <FieldLabel htmlFor="mobile-liquid-glass">Эффекты стекла</FieldLabel>
+                          <FieldDescription className="text-[13px]">
+                            Использовать эффекты стекла на мобильной панели вкладок
+                          </FieldDescription>
+                        </FieldContent>
+                        <Switch id="mobile-liquid-glass" checked={liquidGlass} onCheckedChange={setLiquidGlass} />
+                      </Field>
+                    </>
+                  )}
                   <Separator className="my-0" />
                   <Field orientation="horizontal" className="px-0 py-3">
                     <FieldContent>

@@ -140,6 +140,7 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
   const guiOutbounds = useSettings((s) => s.guiOutbounds)
   const activeCore = useCurrentCore()
   const serviceStatus = useServiceStatus()
+  const bottomNav = useMobileNavStyle((s) => s.bottomNav)
   const selectorsStatusBar = useMobileNavStyle((s) => s.selectorsStatusBar)
   const holidayDecorations = useHolidayDecorations((s) => s.enabled)
   const [subscriptionsOpen, setSubscriptionsOpen] = useState(false)
@@ -149,7 +150,7 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
     selectorsStatusBar && activeCore === 'mihomo'
       ? activePanel === 'selectors' || (activePanel === 'config' && serviceStatus !== 'running')
       : activePanel === 'log'
-  const edgeToEdgePanel = activeCore === 'mihomo' && activePanel === 'dns'
+  const edgeToEdgePanel = bottomNav && activeCore === 'mihomo' && activePanel === 'dns'
   const handlePanelChange = useCallback((panel: PanelTab) => {
     setActivePanel(panel)
   }, [])
@@ -729,11 +730,14 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
     <div
       className={cn(
         'app-viewport bg-muted dark:bg-background flex h-dvh flex-col overflow-hidden md:h-auto md:min-h-dvh md:overflow-visible',
+        !bottomNav && 'max-md:overflow-y-auto',
         edgeToEdgePanel && 'app-edge-to-edge'
       )}
     >
       <div aria-hidden="true" className="status-bar-tint" />
-      <main className="isolate flex min-h-0 flex-1 flex-col md:min-h-[auto]">
+      <main
+        className={cn('isolate flex min-h-0 flex-1 flex-col md:min-h-[auto]', !bottomNav && 'max-md:flex-none max-md:px-3 max-md:pt-3')}
+      >
         {holidayDecorations && <Snow />}
         <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col gap-2 pt-0 pb-0 md:min-h-[auto] md:gap-3 md:py-3 md:pr-[max(0.75rem,env(safe-area-inset-right))] md:pl-[max(0.75rem,env(safe-area-inset-left))]">
           <StatusBar
@@ -745,7 +749,7 @@ function AppContent({ onLogout }: { onLogout: () => void }) {
               openModal('showUpdateModal')
             }}
             onLogout={logout}
-            className={statusBarVisible ? undefined : 'max-md:hidden'}
+            className={!bottomNav ? 'max-md:mx-0' : statusBarVisible ? undefined : 'max-md:hidden'}
           />
           <ConfigPanel
             editorRef={editorRef}
