@@ -58,7 +58,7 @@ get_arch() {
 }
 
 download_files() {
-  local base_url="https://github.com/zxc-rv/XKeen-UI/releases"
+  local base_url="https://github.com/RealPickachy/XKeen-UI/releases"
   local download_url="$base_url/latest/download"
   local bin_name="xkeen-ui-$ARCH"
 
@@ -67,7 +67,7 @@ download_files() {
     local release_filter='.[0] | select(.prerelease == true) | .tag_name'
     [ "$PRERELEASE" = allow ] && release_filter='.[0].tag_name'
     trap "rm -f $tag_file" EXIT
-    (curl -s https://api.github.com/repos/zxc-rv/XKeen-UI/releases | jq -re "$release_filter" > $tag_file) &
+    (curl -s https://api.github.com/repos/RealPickachy/XKeen-UI/releases | jq -re "$release_filter" > $tag_file) &
     if ! spinner $! "Поиск пререлиза..."; then
       printf "${RED_BOLD}\n Нет актуального пререлиза${NCN}"
       $XKEENUI_INIT start &>/dev/null || :
